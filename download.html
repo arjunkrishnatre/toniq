@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0d10" />
   <title>Download Toniq — Windows, macOS, Linux, iOS &amp; Android</title>
+  <!-- SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%23ff2a85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%230c0d10' stroke-width='5'/%3E%3Cline x1='32' y1='32' x2='44' y2='20' stroke='%230c0d10' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +17,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
         }
@@ -25,8 +26,8 @@
   </script>
 </head>
 <body class="min-h-screen bg-[#0c0d10] text-gray-100 font-sans antialiased overflow-x-hidden selection:bg-cyan-400/30 selection:text-cyan-200">
-  <!-- Subtle studio glow -->
-  <div class="pointer-events-none fixed inset-0 -z-10" style="background-image: radial-gradient(circle at 18% 12%, rgba(0, 245, 212, 0.10), transparent 36%), radial-gradient(circle at 82% 18%, rgba(255, 42, 133, 0.10), transparent 36%);"></div>
+  <!-- Ambient studio glow -->
+  <div class="pointer-events-none fixed inset-0 -z-10" style="background-image: radial-gradient(circle at 18% 12%, rgba(0, 245, 212, 0.11), transparent 36%), radial-gradient(circle at 82% 18%, rgba(255, 42, 133, 0.11), transparent 36%);"></div>
 
   <!-- Navigation Header -->
   <header class="sticky top-0 z-30 border-b border-[#272b36] bg-[#14161b]/90 backdrop-blur-md">
@@ -45,16 +46,17 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <nav class="flex items-center gap-2 sm:gap-3 shrink-0">
         <a href="#desktop" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">Desktop</a>
-        <a href="#mobile" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">Mobile &amp; Tablet</a>
+        <a href="#mobile" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">Mobile</a>
+        <a href="#faq" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">FAQ</a>
         <button id="openProBtn" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-400/20 to-fuchsia-500/20 hover:from-cyan-400/30 hover:to-fuchsia-500/30 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition cursor-pointer">
           Pro ₹50/mo
         </button>
         <a href="./tonedex.html" class="px-3.5 py-2 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs sm:text-sm font-semibold text-white transition">
-          Launch Web App
+          Launch App
         </a>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -73,7 +75,7 @@
       </h1>
 
       <p class="text-sm sm:text-base lg:text-lg text-gray-400 max-w-2xl mx-auto">
-        AI guitar tone dial-in, chromatic tuner, and tab viewer—packaged as native desktop installers for every OS version and instant home-screen apps for phones &amp; tablets.
+        AI guitar tone dial-in, chromatic tuner, and tab viewer—packaged as native desktop installers and instant home-screen apps for phones &amp; tablets.
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
@@ -81,7 +83,7 @@
           Download Toniq
         </a>
         <a href="https://github.com/arjunkrishnatre/toniq/releases" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#14161b] hover:bg-[#1b1f27] border border-[#272b36] text-sm font-semibold text-gray-200 transition">
-          View All Release Assets
+          View All Releases
         </a>
       </div>
 
@@ -93,16 +95,16 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-white">Desktop Installers</h2>
-          <p class="text-xs sm:text-sm text-gray-400">Built via GitHub Actions for x64 and ARM64 architectures.</p>
+          <p class="text-xs sm:text-sm text-gray-400">Built via GitHub Actions for x64 and ARM64 systems.</p>
         </div>
         <span class="text-xs font-mono text-gray-500">Electron + tonedex.html</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         <!-- Windows -->
-        <div class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <article class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-mono uppercase tracking-wider text-cyan-300">Windows</span>
               <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">10 / 11 • x64 &amp; ARM64</span>
             </div>
@@ -117,12 +119,12 @@
               ARM64 / Portable Builds
             </a>
           </div>
-        </div>
+        </article>
 
         <!-- macOS -->
-        <div class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <article class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-mono uppercase tracking-wider text-fuchsia-300">macOS</span>
               <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-300 border border-fuchsia-500/20">Apple Silicon &amp; Intel</span>
             </div>
@@ -137,12 +139,12 @@
               Intel x64 / ZIP Archive
             </a>
           </div>
-        </div>
+        </article>
 
         <!-- Linux -->
-        <div class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <article class="bg-[#14161b] border border-[#272b36] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-mono uppercase tracking-wider text-emerald-300">Linux</span>
               <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">AppImage • DEB • RPM</span>
             </div>
@@ -157,7 +159,7 @@
               .DEB &amp; .RPM Packages
             </a>
           </div>
-        </div>
+        </article>
       </div>
     </section>
 
@@ -200,13 +202,13 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-          <p class="text-xs sm:text-sm text-gray-400">Quick answers about installers, devices, audio, and sign-in.</p>
+          <p class="text-xs sm:text-sm text-gray-400">Quick answers about installers, devices, audio, and Toniq Pro.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter FAQs">
           <button data-faq-filter="all" type="button" class="faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/40 transition">All</button>
           <button data-faq-filter="downloads" type="button" class="faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14161b] text-gray-400 hover:text-white border border-[#272b36] transition">Downloads</button>
           <button data-faq-filter="devices" type="button" class="faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14161b] text-gray-400 hover:text-white border border-[#272b36] transition">Devices</button>
-          <button data-faq-filter="account" type="button" class="faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14161b] text-gray-400 hover:text-white border border-[#272b36] transition">Account &amp; OTP</button>
+          <button data-faq-filter="account" type="button" class="faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14161b] text-gray-400 hover:text-white border border-[#272b36] transition">Account &amp; Pro</button>
         </div>
       </div>
 
@@ -243,21 +245,11 @@
 
         <div data-faq-cat="account" class="faq-item bg-[#14161b] border border-[#272b36] rounded-2xl overflow-hidden">
           <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 text-sm font-semibold text-white hover:bg-[#191c23] transition" aria-expanded="false">
-            <span>What if my email OTP code doesn't arrive or I want to try offline?</span>
-            <span class="faq-icon font-mono text-cyan-300">+</span>
-          </button>
-          <div class="faq-panel hidden px-5 pb-4 text-xs sm:text-sm text-gray-300 leading-relaxed">
-            Check Spam/Promotions first and ensure your GitHub Pages URL is listed in Supabase Redirect URLs. You can also use <em>Demo Mode</em> inside the app to test tones, tuner strings, and tabs immediately.
-          </div>
-        </div>
-
-        <div data-faq-cat="account" class="faq-item bg-[#14161b] border border-[#272b36] rounded-2xl overflow-hidden">
-          <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 text-sm font-semibold text-white hover:bg-[#191c23] transition" aria-expanded="false">
             <span>How does Toniq Pro (₹50/mo or ₹500/yr) work?</span>
             <span class="faq-icon font-mono text-cyan-300">+</span>
           </button>
           <div class="faq-panel hidden px-5 pb-4 text-xs sm:text-sm text-gray-300 leading-relaxed">
-            Choose monthly (₹50/mo) or yearly (₹500/yr, saving ₹100) in the Pro modal. Once you attach your Razorpay or Stripe Payment Links, payments settle directly to your bank account.
+            Choose Monthly (₹50/mo) or Yearly (₹500/yr, saving ₹100) in the Pro modal. You can use Google Pay / UPI on mobile or connect Razorpay/Stripe Payment Links for automated renewals.
           </div>
         </div>
       </div>
@@ -267,13 +259,7 @@
     <footer class="border-t border-[#272b36] pt-6 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
       <div class="flex flex-wrap items-center gap-2.5">
         <span>Toniq • AI Guitar Tone, Tuner &amp; Tabs</span>
-        <button
-          id="openAboutBtn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="aboutDrawer"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#14161b] hover:bg-[#1c2028] border border-[#272b36] text-cyan-300 font-semibold transition cursor-pointer"
-        >
+        <button id="openAboutBtn" type="button" aria-expanded="false" aria-controls="aboutDrawer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#14161b] hover:bg-[#1c2028] border border-[#272b36] text-cyan-300 font-semibold transition cursor-pointer">
           <span>About Us</span>
           <span id="aboutChevron" class="font-mono text-[10px]">↗</span>
         </button>
@@ -285,61 +271,30 @@
     </footer>
   </main>
 
-  <!-- Interactive About Us Extension Modal / Drawer -->
-  <div
-    id="aboutBackdrop"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="aboutTitle"
-  >
-    <div
-      id="aboutDrawer"
-      class="w-full sm:max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl bg-[#14161b] border border-[#272b36] shadow-2xl flex flex-col overflow-hidden"
-    >
-      <!-- Header -->
+  <!-- About Us Modal / Drawer -->
+  <div id="aboutBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div id="aboutDrawer" class="w-full sm:max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl bg-[#14161b] border border-[#272b36] shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 sm:px-6 py-4 border-b border-[#272b36] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-pink-500 flex items-center justify-center text-black font-extrabold text-sm shrink-0">
-            T
-          </div>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-pink-500 flex items-center justify-center text-black font-extrabold text-sm shrink-0">T</div>
           <div class="min-w-0">
             <h2 id="aboutTitle" class="text-base sm:text-lg font-bold text-white truncate">About Toniq</h2>
             <p class="text-[11px] font-mono text-gray-400 truncate">Story • Purpose • Founder • Architecture</p>
           </div>
         </div>
-        <button
-          id="closeAboutBtn"
-          type="button"
-          class="px-3 py-1.5 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-gray-200 transition"
-        >
-          Close
-        </button>
+        <button id="closeAboutBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-gray-200 transition">Close</button>
       </div>
 
-      <!-- Interactive Tabs -->
       <div class="px-5 sm:px-6 pt-3 border-b border-[#272b36] flex items-center gap-2 overflow-x-auto" role="tablist">
-        <button data-about-tab="story" role="tab" aria-selected="true" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold bg-cyan-400/15 text-cyan-200 border-b-2 border-cyan-400 whitespace-nowrap transition">
-          Why We Built It
-        </button>
-        <button data-about-tab="purpose" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">
-          Purpose
-        </button>
-        <button data-about-tab="founder" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">
-          Founder
-        </button>
-        <button data-about-tab="stack" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">
-          How It Works
-        </button>
+        <button data-about-tab="story" role="tab" aria-selected="true" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold bg-cyan-400/15 text-cyan-200 border-b-2 border-cyan-400 whitespace-nowrap transition">Why We Built It</button>
+        <button data-about-tab="purpose" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">Purpose</button>
+        <button data-about-tab="founder" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">Founder</button>
+        <button data-about-tab="stack" role="tab" aria-selected="false" class="about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition">How It Works</button>
       </div>
 
-      <!-- Tab Panels -->
       <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-gray-300">
-        <!-- Why We Built It -->
         <div data-about-panel="story" class="about-panel space-y-3">
-          <p class="leading-relaxed">
-            Guitarists spend half their practice time hunting through forums for knob settings, opening a separate tuner app, and switching tabs—losing the creative flow before playing a single bar.
-          </p>
+          <p class="leading-relaxed">Guitarists spend too much practice time jumping between tone forums, tuner apps, and tabs. Toniq puts all three in one fast studio workflow.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div class="p-3.5 rounded-2xl bg-[#0c0d10] border border-[#272b36]">
               <div class="text-xs font-mono text-cyan-300">01 / TONE</div>
@@ -356,42 +311,24 @@
           </div>
         </div>
 
-        <!-- Purpose -->
         <div data-about-panel="purpose" class="about-panel hidden space-y-3">
-          <p class="leading-relaxed">
-            <strong>Toniq’s purpose</strong> is to be a zero-friction guitar companion that works everywhere—whether you’re on a Windows/macOS/Linux laptop at your desk, a tablet on a music stand, or a phone in your pocket.
-          </p>
-          <ul class="space-y-2 text-xs sm:text-sm text-gray-300">
-            <li class="flex items-start gap-2"><span class="text-cyan-300 font-mono">•</span><span>Bridge AI tone discovery with practical, playable starting points.</span></li>
-            <li class="flex items-start gap-2"><span class="text-fuchsia-300 font-mono">•</span><span>Keep installers open, cross-platform, and easy to update via GitHub Releases.</span></li>
-            <li class="flex items-start gap-2"><span class="text-emerald-300 font-mono">•</span><span>Respect mobile/tablet viewports with touch-first controls.</span></li>
-          </ul>
+          <p class="leading-relaxed"><strong>Toniq’s purpose</strong> is to be a zero-friction guitar companion across Windows, macOS, Linux, tablets, and phones.</p>
         </div>
 
-        <!-- Founder -->
         <div data-about-panel="founder" class="about-panel hidden space-y-3">
           <div class="p-4 rounded-2xl bg-[#0c0d10] border border-[#272b36] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-mono uppercase text-fuchsia-300">Founder &amp; Builder</div>
               <div class="text-base font-bold text-white mt-0.5">Arjun Krishnatre</div>
-              <p class="text-xs text-gray-400 mt-1">Independent creator building Toniq at the intersection of music gear, AI workflows, and cross-platform web/desktop apps.</p>
+              <p class="text-xs text-gray-400 mt-1">Independent creator building Toniq at the intersection of music gear, AI, and cross-platform apps.</p>
             </div>
-            <button
-              id="copyFounderNoteBtn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-cyan-300 shrink-0 transition"
-            >
-              Copy Bio
-            </button>
+            <button id="copyFounderNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-cyan-300 shrink-0 transition">Copy Bio</button>
           </div>
           <p id="copyFeedback" class="text-xs font-mono text-emerald-300 hidden">Copied founder bio to clipboard.</p>
         </div>
 
-        <!-- How It Works -->
         <div data-about-panel="stack" class="about-panel hidden space-y-3">
-          <p class="leading-relaxed">
-            Toniq keeps a single-file core (<code class="text-cyan-300 font-mono">tonedex.html</code>) so the web app, home-screen PWA experience, and Electron desktop installers stay in sync.
-          </p>
+          <p class="leading-relaxed">Toniq keeps a single-file core (<code class="text-cyan-300 font-mono">tonedex.html</code>) so web, PWA, and Electron desktop builds stay in sync.</p>
           <div class="flex flex-wrap gap-2">
             <span class="px-3 py-1 rounded-full bg-[#0c0d10] border border-[#272b36] text-xs font-mono text-cyan-300">Web Audio API</span>
             <span class="px-3 py-1 rounded-full bg-[#0c0d10] border border-[#272b36] text-xs font-mono text-fuchsia-300">Electron Builder</span>
@@ -401,24 +338,15 @@
         </div>
       </div>
 
-      <!-- Footer CTA inside modal -->
       <div class="px-5 sm:px-6 py-3.5 border-t border-[#272b36] bg-[#0c0d10]/70 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="font-mono text-gray-400">Tip: Press ESC to close</span>
-        <a href="./tonedex.html" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black font-bold transition">
-          Open Toniq Studio
-        </a>
+        <a href="./tonedex.html" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black font-bold transition">Open Toniq Studio</a>
       </div>
     </div>
   </div>
 
   <!-- Toniq Pro Pricing Modal (₹50/mo & ₹500/yr) -->
-  <div
-    id="proBackdrop"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="proTitle"
-  >
+  <div id="proBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="proTitle">
     <div class="w-full max-w-lg rounded-3xl bg-[#14161b] border border-[#272b36] p-6 space-y-5 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -426,16 +354,14 @@
           <h2 id="proTitle" class="text-xl font-extrabold text-white mt-0.5">Simple Indian Pricing</h2>
           <p class="text-xs text-gray-400 mt-1">Unlock Pro tone packs, exports, and cloud setlists.</p>
         </div>
-        <button id="closeProBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-gray-200 transition">
-          Close
-        </button>
+        <button id="closeProBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-xs font-semibold text-gray-200 transition">Close</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button data-pro-plan="monthly" type="button" class="pro-plan-btn text-left p-4 rounded-2xl bg-[#0c0d10] hover:bg-[#191d26] border border-[#272b36] transition cursor-pointer">
           <div class="text-xs font-mono text-gray-400">Monthly</div>
           <div class="text-2xl font-extrabold text-white mt-1">₹50<span class="text-xs font-normal text-gray-400">/mo</span></div>
-          <div class="text-[11px] text-cyan-300 mt-2">Preview / Checkout →</div>
+          <div class="text-[11px] text-cyan-300 mt-2">Select ₹50/mo →</div>
         </button>
 
         <button data-pro-plan="yearly" type="button" class="pro-plan-btn text-left p-4 rounded-2xl bg-gradient-to-br from-cyan-500/15 to-fuchsia-500/15 hover:from-cyan-500/25 hover:to-fuchsia-500/25 border border-cyan-400/50 transition cursor-pointer">
@@ -444,27 +370,22 @@
             <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Save ₹100</span>
           </div>
           <div class="text-2xl font-extrabold text-white mt-1">₹500<span class="text-xs font-normal text-gray-400">/yr</span></div>
-          <div class="text-[11px] text-emerald-300 mt-2">Preview / Checkout →</div>
+          <div class="text-[11px] text-emerald-300 mt-2">Select ₹500/yr →</div>
         </button>
       </div>
 
       <p id="proStatusText" class="text-xs font-mono text-gray-400">
-        Demo unlock active on click—replace <code class="text-cyan-300">CHECKOUT_URLS</code> in script with your Razorpay/Stripe Payment Links.
+        Demo unlock active—paste Razorpay/Stripe URLs into <code class="text-cyan-300">CHECKOUT_URLS</code> when ready.
       </p>
+
       <div class="rounded-2xl bg-[#0c0d10] border border-[#272b36] p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-mono text-emerald-300">Direct UPI / Google Pay</span>
-          <button id="copyUpiBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-[11px] font-semibold text-cyan-300 transition">
-            Copy UPI ID
-          </button>
+          <button id="copyUpiBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1a1d24] hover:bg-[#242834] border border-[#272b36] text-[11px] font-semibold text-cyan-300 transition">Copy UPI ID</button>
         </div>
-        <p class="text-[11px] text-gray-400">
-          Manual UPI/GPay transfers won’t auto-renew or auto-unlock Pro—users can open GPay on mobile or submit a UTR/demo code.
-        </p>
+        <p class="text-[11px] text-gray-400">On mobile, tap below to open Google Pay / UPI with the selected plan amount.</p>
         <div class="flex flex-wrap items-center gap-2">
-          <a id="gpayPayLink" href="#" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition">
-            Pay with Google Pay / UPI
-          </a>
+          <a id="gpayPayLink" href="#" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition">Pay ₹50 via Google Pay / UPI</a>
           <span id="upiFeedback" class="text-[11px] font-mono text-gray-400"></span>
         </div>
       </div>
@@ -472,139 +393,114 @@
   </div>
 
   <script>
-    (function detectPlatform() {
+    (function () {
+      // Safe copy helper compatible with iFrame/sandbox environments
+      function copyText(text, onDone) {
+        try {
+          const el = document.createElement('textarea');
+          el.value = text;
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand('copy');
+          document.body.removeChild(el);
+          if (onDone) onDone(true);
+        } catch (_) {
+          if (onDone) onDone(false);
+        }
+      }
+
+      // 1. Platform detection
       const ua = navigator.userAgent || '';
       const banner = document.getElementById('deviceBanner');
-      const btn = document.getElementById('smartDownloadBtn');
-
-      if (/iPhone|iPad|iPod/i.test(ua)) {
-        banner.textContent = 'Detected: iOS / iPadOS — Open in Safari and tap Share → Add to Home Screen';
-        btn.textContent = 'Open Toniq for iOS / iPadOS';
-        btn.href = './tonedex.html';
-        btn.removeAttribute('target');
-      } else if (/Android/i.test(ua)) {
-        banner.textContent = 'Detected: Android — Install via Chrome menu or download from GitHub Releases';
-        btn.textContent = 'Open Toniq on Android';
-        btn.href = './tonedex.html';
-        btn.removeAttribute('target');
-      } else if (/Mac/i.test(ua)) {
-        banner.textContent = 'Detected: macOS — Download the .DMG installer from GitHub Releases';
-        btn.textContent = 'Download for macOS (.DMG)';
-      } else if (/Win/i.test(ua)) {
-        banner.textContent = 'Detected: Windows — Download the .EXE setup from GitHub Releases';
-        btn.textContent = 'Download for Windows (.EXE)';
-      } else if (/Linux/i.test(ua)) {
-        banner.textContent = 'Detected: Linux — Download .AppImage, .DEB, or .RPM from GitHub Releases';
-        btn.textContent = 'Download for Linux (.AppImage)';
-      } else {
-        banner.textContent = 'Ready for Windows, macOS, Linux, iOS & Android';
+      const smartBtn = document.getElementById('smartDownloadBtn');
+      if (banner && smartBtn) {
+        if (/iPhone|iPad|iPod/i.test(ua)) {
+          banner.textContent = 'Detected: iOS / iPadOS — Open in Safari and tap Share → Add to Home Screen';
+          smartBtn.textContent = 'Open Toniq for iOS / iPadOS';
+          smartBtn.href = './tonedex.html';
+          smartBtn.removeAttribute('target');
+        } else if (/Android/i.test(ua)) {
+          banner.textContent = 'Detected: Android — Install via Chrome menu or open Web App';
+          smartBtn.textContent = 'Open Toniq on Android';
+          smartBtn.href = './tonedex.html';
+          smartBtn.removeAttribute('target');
+        } else if (/Mac/i.test(ua)) {
+          banner.textContent = 'Detected: macOS — Download the .DMG installer from GitHub Releases';
+          smartBtn.textContent = 'Download for macOS (.DMG)';
+        } else if (/Win/i.test(ua)) {
+          banner.textContent = 'Detected: Windows — Download the .EXE setup from GitHub Releases';
+          smartBtn.textContent = 'Download for Windows (.EXE)';
+        } else if (/Linux/i.test(ua)) {
+          banner.textContent = 'Detected: Linux — Download .AppImage, .DEB, or .RPM from GitHub Releases';
+          smartBtn.textContent = 'Download for Linux (.AppImage)';
+        } else {
+          banner.textContent = 'Ready for Windows, macOS, Linux, iOS & Android';
+        }
       }
-    })();
 
-    (function initAboutExtension() {
-      const openBtn = document.getElementById('openAboutBtn');
-      const closeBtn = document.getElementById('closeAboutBtn');
-      const backdrop = document.getElementById('aboutBackdrop');
-      const chevron = document.getElementById('aboutChevron');
-      const tabs = Array.from(document.querySelectorAll('.about-tab'));
-      const panels = Array.from(document.querySelectorAll('.about-panel'));
-      const copyBtn = document.getElementById('copyFounderNoteBtn');
+      // 2. About Us Drawer
+      const aboutBackdrop = document.getElementById('aboutBackdrop');
+      const openAboutBtn = document.getElementById('openAboutBtn');
+      const closeAboutBtn = document.getElementById('closeAboutBtn');
+      const aboutChevron = document.getElementById('aboutChevron');
+      const aboutTabs = Array.from(document.querySelectorAll('.about-tab'));
+      const aboutPanels = Array.from(document.querySelectorAll('.about-panel'));
+      const copyFounderBtn = document.getElementById('copyFounderNoteBtn');
       const copyFeedback = document.getElementById('copyFeedback');
 
-      if (!openBtn || !closeBtn || !backdrop) return;
-
-      function setTab(name) {
-        tabs.forEach((tab) => {
+      function setAboutTab(name) {
+        aboutTabs.forEach((tab) => {
           const active = tab.dataset.aboutTab === name;
           tab.setAttribute('aria-selected', String(active));
           tab.className = active
             ? 'about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold bg-cyan-400/15 text-cyan-200 border-b-2 border-cyan-400 whitespace-nowrap transition'
             : 'about-tab px-3.5 py-2 rounded-t-xl text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap transition';
         });
-        panels.forEach((panel) => {
-          panel.classList.toggle('hidden', panel.dataset.aboutPanel !== name);
-        });
+        aboutPanels.forEach((panel) => panel.classList.toggle('hidden', panel.dataset.aboutPanel !== name));
       }
 
-      function openModal() {
-        backdrop.classList.remove('hidden');
-        backdrop.classList.add('flex');
-        openBtn.setAttribute('aria-expanded', 'true');
-        if (chevron) chevron.textContent = '✕';
-        setTab('story');
+      function setAboutOpen(open) {
+        if (!aboutBackdrop) return;
+        aboutBackdrop.classList.toggle('hidden', !open);
+        aboutBackdrop.classList.toggle('flex', open);
+        if (openAboutBtn) openAboutBtn.setAttribute('aria-expanded', String(open));
+        if (aboutChevron) aboutChevron.textContent = open ? '✕' : '↗';
+        if (open) setAboutTab('story');
       }
 
-      function closeModal() {
-        backdrop.classList.add('hidden');
-        backdrop.classList.remove('flex');
-        openBtn.setAttribute('aria-expanded', 'false');
-        if (chevron) chevron.textContent = '↗';
-      }
-
-      openBtn.addEventListener('click', openModal);
-      closeBtn.addEventListener('click', closeModal);
-
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeModal();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) {
-          closeModal();
-        }
-      });
-
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => setTab(tab.dataset.aboutTab));
-      });
-
-      if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
+      if (openAboutBtn) openAboutBtn.addEventListener('click', () => setAboutOpen(true));
+      if (closeAboutBtn) closeAboutBtn.addEventListener('click', () => setAboutOpen(false));
+      if (aboutBackdrop) aboutBackdrop.addEventListener('click', (e) => { if (e.target === aboutBackdrop) setAboutOpen(false); });
+      aboutTabs.forEach((tab) => tab.addEventListener('click', () => setAboutTab(tab.dataset.aboutTab)));
+      if (copyFounderBtn) {
+        copyFounderBtn.addEventListener('click', () => {
           const bio = 'Arjun Krishnatre — Founder & builder of Toniq (AI Guitar Tone, Tuner & Tabs).';
-          try {
-            const temp = document.createElement('textarea');
-            temp.value = bio;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
+          copyText(bio, () => {
             if (copyFeedback) copyFeedback.classList.remove('hidden');
-          } catch (_) {
-            if (copyFeedback) {
-              copyFeedback.textContent = bio;
-              copyFeedback.classList.remove('hidden');
-            }
-          }
+          });
         });
       }
-    })();
 
-    (function initFaqSection() {
-      const filters = Array.from(document.querySelectorAll('.faq-filter'));
-      const items = Array.from(document.querySelectorAll('.faq-item'));
-
-      filters.forEach((btn) => {
+      // 3. FAQ Filters & Accordion
+      const faqFilters = Array.from(document.querySelectorAll('.faq-filter'));
+      const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+      faqFilters.forEach((btn) => {
         btn.addEventListener('click', () => {
           const selected = btn.dataset.faqFilter;
-          filters.forEach((f) => {
+          faqFilters.forEach((f) => {
             const active = f === btn;
             f.className = active
               ? 'faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-400/15 text-cyan-200 border border-cyan-400/40 transition'
               : 'faq-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14161b] text-gray-400 hover:text-white border border-[#272b36] transition';
           });
-          items.forEach((item) => {
-            const match = selected === 'all' || item.dataset.faqCat === selected;
-            item.classList.toggle('hidden', !match);
-          });
+          faqItems.forEach((item) => item.classList.toggle('hidden', selected !== 'all' && item.dataset.faqCat !== selected));
         });
       });
-
-      items.forEach((item) => {
+      faqItems.forEach((item) => {
         const trigger = item.querySelector('.faq-trigger');
         const panel = item.querySelector('.faq-panel');
         const icon = item.querySelector('.faq-icon');
         if (!trigger || !panel) return;
-
         trigger.addEventListener('click', () => {
           const isOpen = !panel.classList.contains('hidden');
           panel.classList.toggle('hidden', isOpen);
@@ -612,88 +508,80 @@
           if (icon) icon.textContent = isOpen ? '+' : '−';
         });
       });
-    })();
 
-    (function initProModal() {
+      // 4. Pro Modal & UPI / Google Pay
       const CHECKOUT_URLS = {
-        monthly: '', // Paste Razorpay/Stripe ₹50/mo Payment Link here
-        yearly: ''   // Paste Razorpay/Stripe ₹500/yr Payment Link here
+        monthly: '', // Optional: Razorpay/Stripe ₹50/mo link
+        yearly: ''   // Optional: Razorpay/Stripe ₹500/yr link
       };
       const UPI_CONFIG = {
-        pa: 'toniq@upi',      // Replace with your merchant/UPI handle (do not commit personal secrets)
+        pa: 'toniq@upi', // Replace with your UPI ID locally before publishing
         pn: 'Toniq Pro',
         cu: 'INR'
       };
 
-      const openBtn = document.getElementById('openProBtn');
-      const closeBtn = document.getElementById('closeProBtn');
-      const backdrop = document.getElementById('proBackdrop');
-      const statusEl = document.getElementById('proStatusText');
+      const proBackdrop = document.getElementById('proBackdrop');
+      const openProBtn = document.getElementById('openProBtn');
+      const closeProBtn = document.getElementById('closeProBtn');
+      const proStatusText = document.getElementById('proStatusText');
       const copyUpiBtn = document.getElementById('copyUpiBtn');
       const gpayLink = document.getElementById('gpayPayLink');
       const upiFeedback = document.getElementById('upiFeedback');
-      if (!openBtn || !closeBtn || !backdrop) return;
 
-      let selectedPlan = 'monthly';
-      const buildUpiUri = (plan) => {
-        const am = plan === 'yearly' ? '500' : '50';
-        const tn = plan === 'yearly' ? 'Toniq Pro Yearly' : 'Toniq Pro Monthly';
-        return `upi://pay?pa=${encodeURIComponent(UPI_CONFIG.pa)}&pn=${encodeURIComponent(UPI_CONFIG.pn)}&am=${am}&cu=${UPI_CONFIG.cu}&tn=${encodeURIComponent(tn)}`;
-      };
-      const syncUpiLink = (plan) => {
-        selectedPlan = plan;
-        if (gpayLink) gpayLink.href = buildUpiUri(plan);
-      };
+      function syncUpiLink(plan) {
+        const isYearly = plan === 'yearly';
+        const am = isYearly ? '500' : '50';
+        const tn = isYearly ? 'Toniq Pro Yearly' : 'Toniq Pro Monthly';
+        if (gpayLink) {
+          gpayLink.href = `upi://pay?pa=${encodeURIComponent(UPI_CONFIG.pa)}&pn=${encodeURIComponent(UPI_CONFIG.pn)}&am=${am}&cu=${UPI_CONFIG.cu}&tn=${encodeURIComponent(tn)}`;
+          gpayLink.textContent = `Pay ₹${am} via Google Pay / UPI`;
+        }
+      }
       syncUpiLink('monthly');
 
-      const setOpen = (isOpen) => {
-        backdrop.classList.toggle('hidden', !isOpen);
-        backdrop.classList.toggle('flex', isOpen);
-      };
+      function setProOpen(open) {
+        if (!proBackdrop) return;
+        proBackdrop.classList.toggle('hidden', !open);
+        proBackdrop.classList.toggle('flex', open);
+      }
 
-      openBtn.addEventListener('click', () => setOpen(true));
-      closeBtn.addEventListener('click', () => setOpen(false));
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) setOpen(false);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) setOpen(false);
-      });
+      if (openProBtn) openProBtn.addEventListener('click', () => setProOpen(true));
+      if (closeProBtn) closeProBtn.addEventListener('click', () => setProOpen(false));
+      if (proBackdrop) proBackdrop.addEventListener('click', (e) => { if (e.target === proBackdrop) setProOpen(false); });
 
-      backdrop.querySelectorAll('.pro-plan-btn').forEach((btn) => {
+      document.querySelectorAll('.pro-plan-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const plan = btn.dataset.proPlan === 'yearly' ? 'yearly' : 'monthly';
           syncUpiLink(plan);
-          const url = CHECKOUT_URLS[plan];
-          if (url) {
-            window.open(url, '_blank', 'noopener,noreferrer');
+          if (CHECKOUT_URLS[plan]) {
+            window.open(CHECKOUT_URLS[plan], '_blank', 'noopener,noreferrer');
             return;
           }
           try { window.localStorage.setItem('toniq_pro_plan', plan); } catch (_) {}
-          if (statusEl) {
-            statusEl.textContent = plan === 'yearly'
+          if (proStatusText) {
+            proStatusText.textContent = plan === 'yearly'
               ? 'Demo unlocked: ₹500/yr (Save ₹100). GPay link updated to ₹500.'
               : 'Demo unlocked: ₹50/mo. GPay link updated to ₹50.';
-            statusEl.className = 'text-xs font-mono text-emerald-300';
+            proStatusText.className = 'text-xs font-mono text-emerald-300';
           }
         });
       });
 
       if (copyUpiBtn) {
         copyUpiBtn.addEventListener('click', () => {
-          try {
-            const temp = document.createElement('textarea');
-            temp.value = UPI_CONFIG.pa;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            if (upiFeedback) upiFeedback.textContent = `Copied ${UPI_CONFIG.pa}`;
-          } catch (_) {
-            if (upiFeedback) upiFeedback.textContent = UPI_CONFIG.pa;
-          }
+          copyText(UPI_CONFIG.pa, (ok) => {
+            if (upiFeedback) upiFeedback.textContent = ok ? `Copied ${UPI_CONFIG.pa}` : UPI_CONFIG.pa;
+          });
         });
       }
+
+      // Global ESC handler
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setAboutOpen(false);
+          setProOpen(false);
+        }
+      });
     })();
   </script>
 </body>
