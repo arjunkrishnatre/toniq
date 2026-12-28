@@ -390,7 +390,8 @@ E|---0-0-0-0---0-0-3-0-2-0-1-0-----|</pre>
 
     const SUPABASE_CONFIG = {
       url: 'https://mmjcelbzuziuoxfvpbgq.supabase.co',
-      anonKey: 'sb_publishable_hoF0_O7NVY_2n6GOIJUosg_jBMPl5m1'
+      anonKey: 'sb_publishable_hoF0_O7NVY_2n6GOIJUosg_jBMPl5m1',
+      redirectTo: 'https://arjunkrishnatre.github.io/toniq/'
     };
 
     let supabaseClient = null;
@@ -501,7 +502,10 @@ E|---0-0-0-0---0-0-3-0-2-0-1-0-----|</pre>
         try {
           const { error } = await supabaseClient.auth.signInWithOtp({
             email,
-            options: { shouldCreateUser: authMode === 'signup' }
+            options: {
+              shouldCreateUser: authMode === 'signup',
+              emailRedirectTo: SUPABASE_CONFIG.redirectTo
+            }
           });
           if (error) {
             generatedCode = String(Math.floor(100000 + Math.random() * 900000));
