@@ -22,14 +22,22 @@ name: github-pages
 url: ${{ steps.deployment.outputs.page_url }}
 runs-on: ubuntu-latest
 steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+runs-on: ubuntu-latest
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
 
   - name: Setup Pages
     uses: actions/configure-pages@v5
 
   - name: Stage Toniq site
     run: |
+      mkdir -p _site
+      cp tonedex.html _site/index.html
+      cp tonedex.html _site/tonedex.html
+      if [ -f download.html ]; then
+        cp download.html _site/download.html
+      fi
       mkdir -p _site
       cp tonedex.html _site/index.html
       cp tonedex.html _site/tonedex.html
