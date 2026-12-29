@@ -1,107 +1,133 @@
-{
-  "name": "toniq",
-  "version": "1.0.0",
-  "description": "Toniq - AI Guitar Tone, Tuner & Tabs Desktop App",
-  "author": "Arjun",
-  "license": "MIT",
-  "main": "main.js",
 
-  "scripts": {
-    "start": "electron .",
-    "build:win": "electron-builder --win nsis portable --x64 --publish never",
-    "build:mac": "electron-builder --mac dmg zip --x64 --arm64 --publish never",
-    "build:linux": "electron-builder --linux AppImage deb rpm --x64 --publish never",
-    "build:all": "electron-builder --mac dmg zip --win nsis portable --linux AppImage deb rpm --x64 --publish never"
-  },
+name: Build Toniq Desktop Installers
 
-  "build": {
-    "appId": "com.arjunkrishnatre.toniq",
-    "productName": "Toniq",
-    "asar": true,
+on:
+  push:
+    tags:
+      - 'v*'
 
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
+  workflow_dispatch:
 
-    "files": [
-      "main.js",
-      "tonedex.html",
-      "assets/**/*",
-      "package.json"
-    ],
+permissions:
+  contents: write
 
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
+jobs:
+  build-windows:
+    runs-on: windows-latest
 
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    },
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    "mac": {
-      "category": "public.app-category.music",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ]
-    },
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
 
-    "linux": {
-      "category": "AudioVideo",
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "rpm",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    }
-  },
+      - name: Install dependencies
+        run: npm install
 
-  "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
-  }
-}
+      - name: Build Windows installers
+        run: npm run build:win
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toniq-windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+          if-no-files-found: warn
+
+      - name: Upload Windows installers to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+          fail_on_unmatched_files: false
+
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build macOS installers
+        run: npm run build:mac
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toniq-macos
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+          if-no-files-found: warn
+
+      - name: Upload macOS installers to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+          fail_on_unmatched_files: false
+
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install RPM packaging dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+
+      - name: Build Linux installers
+        run: npm run build:linux
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toniq-linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+          if-no-files-found: warn
+
+      - name: Upload Linux installers to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+          fail_on_unmatched_files: false
