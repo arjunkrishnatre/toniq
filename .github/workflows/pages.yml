@@ -1,55 +1,69 @@
+
 name: Deploy Toniq to GitHub Pages
 
 on:
-push:
-branches:
-- main
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
-contents: read
-pages: write
-id-token: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-group: pages
-cancel-in-progress: false
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-deploy:
-environment:
-name: github-pages
-url: ${{ steps.deployment.outputs.page_url }}
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+  deploy:
+    runs-on: ubuntu-latest
 
-  - name: Setup Pages
-    uses: actions/configure-pages@v5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
-  - name: Stage Toniq site
-    run: |
-      mkdir -p _site
-      if [ -f download.html ]; then
-        cp download.html _site/index.html
-        cp download.html _site/download.html
-      elif [ -f toniq.html ]; then
-        cp toniq.html _site/index.html
-      else
-        cp tonedex.html _site/index.html
-      fi
-      if [ -f toniq.html ]; then
-        cp toniq.html _site/toniq.html
-      fi
-      if [ -f tonedex.html ]; then
-        cp tonedex.html _site/tonedex.html
-      fi
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Upload artifact
-    uses: actions/upload-pages-artifact@v3
-    with:
-      path: _site
-  - name: Deploy to GitHub Pages
-    id: deployment
-    uses: actions/deploy-pages@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage Toniq site
+        run: |
+          mkdir -p _site
+
+          if [ -f download.html ]; then
+            cp download.html _site/index.html
+            cp download.html _site/download.html
+          elif [ -f toniq.html ]; then
+            cp toniq.html _site/index.html
+          elif [ -f tonedex.html ]; then
+            cp tonedex.html _site/index.html
+          else
+            echo "ERROR: No homepage HTML file found!"
+            exit 1
+          fi
+
+          if [ -f toniq.html ]; then
+            cp toniq.html _site/toniq.html
+          fi
+
+          if [ -f tonedex.html ]; then
+            cp tonedex.html _site/tonedex.html
+          fi
+
+          if [ -d assets ]; then
+            cp -R assets _site/assets
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
