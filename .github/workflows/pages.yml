@@ -12,11 +12,11 @@ pages: write
 id-token: write
 
 concurrency:
-group: pages
-cancel-in-progress: true
+group: "pages"
+cancel-in-progress: false
 
 jobs:
-build_and_deploy:
+deploy:
 environment:
 name: github-pages
 url: ${{ steps.deployment.outputs.page_url }}
@@ -38,7 +38,7 @@ uses: actions/checkout@v4
       fi
 
   - name: Upload artifact
-    uses: actions/upload-pages-artifact@v3
+    uses: actions/upload-pages-artifact@v4
     with:
       path: _site
 
