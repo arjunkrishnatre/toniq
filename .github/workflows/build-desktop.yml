@@ -5,7 +5,6 @@ on:
   push:
     tags:
       - 'v*'
-
   workflow_dispatch:
 
 permissions:
@@ -25,8 +24,15 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
+      - name: Verify project files
+        run: |
+          if (!(Test-Path package.json)) {
+            Write-Error "package.json is missing from repository root"
+            exit 1
+          }
+
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Build Windows installers
         run: npm run build:win
@@ -62,8 +68,15 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
+      - name: Verify project files
+        run: |
+          test -f package.json || {
+            echo "Missing package.json"
+            exit 1
+          }
+
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Build macOS installers
         run: npm run build:mac
@@ -91,6 +104,9 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
 
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -101,16 +117,30 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Install dependencies
-        run: npm install
+      - name: Verify project files
+        run: |
+          for f in package.json main.js tonedex.html; do
+            test -f "$f" || {
+              echo "Missing required file: $f"
+              exit 1
+            }
+          done
 
-      - name: Install RPM packaging dependency
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Linux packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm
+          sudo apt-get install -y rpm libfuse2
 
       - name: Build Linux installers
         run: npm run build:linux
+
+      - name: Verify Linux build output
+        run: |
+          ls -lah dist/
+          find dist/ -maxdepth 1 -type f
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
