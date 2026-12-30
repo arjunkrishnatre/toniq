@@ -11,7 +11,13 @@ permissions:
   contents: write
 
 jobs:
+
+  # ==========================================
+  # WINDOWS DESKTOP BUILD
+  # ==========================================
+
   build-windows:
+    name: Build Toniq for Windows
     runs-on: windows-latest
 
     steps:
@@ -25,28 +31,52 @@ jobs:
           package-manager-cache: false
 
       - name: Verify project files
+        shell: pwsh
         run: |
-          if (!(Test-Path package.json)) {
-            Write-Error "package.json is missing from repository root"
-            exit 1
+          $requiredFiles = @(
+            "package.json",
+            "main.js",
+            "tonedex.html"
+          )
+
+          foreach ($file in $requiredFiles) {
+            if (!(Test-Path $file)) {
+              Write-Error "Missing required file: $file"
+              exit 1
+            }
           }
 
-      - name: Install dependencies
+      - name: Install Node dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build Windows installers
         run: npm run build:win
 
-      - name: Upload Windows artifact
+      - name: Verify Windows installers
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist")) {
+            Write-Error "Windows build output not found"
+            exit 1
+          }
+
+          Get-ChildItem dist
+
+          if (!(Get-ChildItem dist -Filter "*.exe")) {
+            Write-Error "No Windows EXE installer found"
+            exit 1
+          }
+
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: toniq-windows
           path: |
             dist/*.exe
             dist/*.blockmap
-          if-no-files-found: warn
+          if-no-files-found: error
 
-      - name: Upload Windows installers to release
+      - name: Publish Windows installers to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
@@ -55,7 +85,13 @@ jobs:
             dist/*.blockmap
           fail_on_unmatched_files: false
 
+
+  # ==========================================
+  # MACOS DESKTOP BUILD
+  # ==========================================
+
   build-macos:
+    name: Build Toniq for macOS
     runs-on: macos-latest
 
     steps:
@@ -70,18 +106,34 @@ jobs:
 
       - name: Verify project files
         run: |
-          test -f package.json || {
-            echo "Missing package.json"
-            exit 1
-          }
+          for file in package.json main.js tonedex.html; do
+            test -f "$file" || {
+              echo "Missing required file: $file"
+              exit 1
+            }
+          done
 
-      - name: Install dependencies
+      - name: Install Node dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build macOS installers
         run: npm run build:mac
 
-      - name: Upload macOS artifact
+      - name: Verify macOS installers
+        run: |
+          if [ ! -d dist ]; then
+            echo "macOS build output not found"
+            exit 1
+          fi
+
+          ls -lah dist/
+
+          if ! find dist -maxdepth 1 -name '*.dmg' -print -quit | grep -q .; then
+            echo "No macOS DMG installer found"
+            exit 1
+          fi
+
+      - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
         with:
           name: toniq-macos
@@ -89,9 +141,9 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.blockmap
-          if-no-files-found: warn
+          if-no-files-found: error
 
-      - name: Upload macOS installers to release
+      - name: Publish macOS installers to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
@@ -101,7 +153,13 @@ jobs:
             dist/*.blockmap
           fail_on_unmatched_files: false
 
+
+  # ==========================================
+  # LINUX DESKTOP BUILD
+  # ==========================================
+
   build-linux:
+    name: Build Toniq for Linux
     runs-on: ubuntu-latest
 
     env:
@@ -119,45 +177,52 @@ jobs:
 
       - name: Verify project files
         run: |
-          for f in package.json main.js tonedex.html; do
-            test -f "$f" || {
-              echo "Missing required file: $f"
+          for file in package.json main.js tonedex.html; do
+            test -f "$file" || {
+              echo "Missing required file: $file"
               exit 1
             }
           done
 
-      - name: Install dependencies
+      - name: Install Node dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Install Linux packaging dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y rpm libfuse2
 
       - name: Build Linux installers
         run: npm run build:linux
 
-      - name: Verify Linux build output
+      - name: Verify Linux installers
         run: |
-          ls -lah dist/
-          find dist/ -maxdepth 1 -type f
+          if [ ! -d dist ]; then
+            echo "Linux build output not found"
+            exit 1
+          fi
 
-      - name: Upload Linux artifact
+          ls -lah dist/
+
+          if ! find dist -maxdepth 1 -name '*.AppImage' -print -quit | grep -q .; then
+            echo "No Linux AppImage found"
+            exit 1
+          fi
+
+          if ! find dist -maxdepth 1 -name '*.deb' -print -quit | grep -q .; then
+            echo "No Linux DEB installer found"
+            exit 1
+          fi
+
+      - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
           name: toniq-linux
           path: |
             dist/*.AppImage
             dist/*.deb
-            dist/*.rpm
-          if-no-files-found: warn
+          if-no-files-found: error
 
-      - name: Upload Linux installers to release
+      - name: Publish Linux installers to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/*.AppImage
             dist/*.deb
-            dist/*.rpm
           fail_on_unmatched_files: false
