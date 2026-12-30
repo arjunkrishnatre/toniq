@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "description": "Toniq - AI Guitar Tone, Tuner & Tabs Desktop App",
   "author": {
-  "name": "Arjun",
-  "email": "arjunkrishnatre3@gmail.com"
-}
+    "name": "Arjun",
+    "email": "arjunkrishnatre3@gmail.com"
+  },
   "license": "MIT",
   "main": "main.js",
   "scripts": {
@@ -63,6 +63,8 @@
     },
     "linux": {
       "category": "AudioVideo",
+      "maintainer": "arjunkrishnatre3@gmail.com",
+      "synopsis": "AI Guitar Tone, Tuner and Tabs",
       "target": [
         {
           "target": "AppImage",
