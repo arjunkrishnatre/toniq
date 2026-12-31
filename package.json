@@ -1,8 +1,7 @@
-
 {
   "name": "toniq",
   "version": "1.0.0",
-  "description": "Toniq - AI Guitar Tone, Tuner & Tabs Desktop App",
+  "description": "Toniq — AI Guitar Tone, Tuner & Tabs desktop app",
   "author": {
     "name": "Arjun",
     "email": "arjunkrishnatre3@gmail.com"
@@ -13,8 +12,11 @@
     "start": "electron .",
     "build:win": "electron-builder --win nsis portable --x64 --publish never",
     "build:mac": "electron-builder --mac dmg zip --x64 --arm64 --publish never",
-    "build:linux": "electron-builder --linux AppImage deb rpm --x64 --publish never",
-    "build:all": "electron-builder --mac dmg zip --win nsis portable --linux AppImage deb rpm --x64 --publish never"
+    "build:linux": "electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "com.arjunkrishnatre.toniq",
@@ -73,16 +75,8 @@
         {
           "target": "deb",
           "arch": ["x64"]
-        },
-        {
-          "target": "rpm",
-          "arch": ["x64"]
         }
       ]
     }
-  },
-  "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
   }
 }
