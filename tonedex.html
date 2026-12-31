@@ -1,668 +1,341 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toniq — AI Guitar Tone, Tuner & Tabs</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            studio: {
-              bg: '#0c0d10',
-              panel: '#14161b',
-              card: '#1a1d24',
-              border: '#272b36',
-              amber: '#00f5d4',
-              cyan: '#ff2a85',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background-color: #0c0d10;
-      color: #f3f4f6;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 245, 212, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(255, 42, 133, 0.08), transparent 35%);
-    }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #14161b; }
-    ::-webkit-scrollbar-thumb { background: #2d3240; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f4659; }
+applyAuthGate();
 
-    .amp-modern, .amp-katana {
-      background: linear-gradient(180deg, #1b1d21 0%, #111215 100%);
-      border: 2px solid #2e333d;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
-      color: #f3f4f6;
-    }
-    .amp-dark {
-      background: linear-gradient(180deg, #121316 0%, #090a0c 100%);
-      border: 2px solid #3f3f46;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.05);
-      color: #e4e4e7;
-    }
-    .amp-marshall {
-      background: linear-gradient(180deg, #d4af37 0%, #b89228 48%, #9e7b1c 100%);
-      border: 4px solid #161616;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75), inset 0 2px 6px rgba(255,255,255,0.35);
-      color: #141414;
-    }
-    .amp-tweed {
-      background: linear-gradient(180deg, #d9b87a 0%, #c09854 50%, #a57d3d 100%);
-      border: 4px solid #5c3a16;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 2px 6px rgba(255,245,220,0.35);
-      color: #1f1408;
-    }
-    .amp-fender, .amp-fender-blackface {
-      background: linear-gradient(180deg, #e5e7eb 0%, #cfd4dc 50%, #b8bfc9 100%);
-      border: 4px solid #1e2024;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 2px 5px rgba(255,255,255,0.6);
-      color: #111827;
-    }
-    .amp-orange {
-      background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
-      border: 8px solid #ea580c;
-      box-shadow: 0 20px 50px rgba(234,88,12,0.25), inset 0 2px 8px rgba(0,0,0,0.12);
-      color: #18181b;
-    }
-    .amp-vox {
-      background: linear-gradient(180deg, #5c1616 0%, #3d0e0e 100%);
-      border: 3px solid #c9a24b;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75), inset 0 1px 4px rgba(255,215,130,0.25);
-      color: #f8e7c2;
-    }
-    .amp-spark {
-      background: linear-gradient(180deg, #1f2228 0%, #15171b 100%);
-      border: 2px solid #c99738;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
-      color: #f3f4f6;
-    }
+// ==================== DYNAMIC AMP PROFILES & KNOBS ====================
 
-    .knob-dial {
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+const AMP_PROFILES = [
+  {
+    keys: ['marshall', 'jcm', 'mg', 'plexi', 'jvm', 'dsl'],
+    cls: 'amp-marshall',
+    brand: 'MARSHALL',
+    sub: 'British Crunch & Classic Rock Stack',
+    channel: 'OVERDRIVE',
+    accent: '#141414',
+    base: [7.5, 6.0, 7.5, 6.5, 6.0, 2.5]
+  },
+  {
+    keys: ['fender', 'twin', 'mustang', 'deluxe', 'princeton', 'bassman'],
+    cls: 'amp-fender',
+    brand: 'FENDER',
+    sub: 'Silverface Clean Headroom & Spring Reverb',
+    channel: 'CLEAN / VIBRATO',
+    accent: '#0ea5e9',
+    base: [3.0, 6.5, 4.5, 7.5, 5.5, 6.5]
+  },
+  {
+    keys: ['orange', 'crush', 'rockerverb', 'tiny terror', 'thunderverb'],
+    cls: 'amp-orange',
+    brand: 'ORANGE',
+    sub: 'Thick British Low-Mid Growl',
+    channel: 'DIRTY',
+    accent: '#ea580c',
+    base: [8.0, 7.0, 6.5, 5.5, 5.0, 3.0]
+  },
+  {
+    keys: ['vox', 'ac30', 'ac15'],
+    cls: 'amp-vox',
+    brand: 'VOX',
+    sub: 'Top Boost Chime & Edge-of-Breakup',
+    channel: 'TOP BOOST',
+    accent: '#fbbf24',
+    base: [4.8, 4.8, 6.8, 7.8, 6.2, 4.2]
+  },
+  {
+    keys: ['tweed', '5f1', 'champ'],
+    cls: 'amp-tweed',
+    brand: 'VINTAGE TWEED',
+    sub: 'Warm American Tube Breakup',
+    channel: 'BRIGHT',
+    accent: '#5c3a16',
+    base: [5.5, 6.2, 7.0, 6.0, 4.5, 3.5]
+  },
+  {
+    keys: ['spark', 'yamaha', 'thr'],
+    cls: 'amp-spark',
+    brand: 'STUDIO DESKTOP',
+    sub: 'Smart Modeling Practice Amp',
+    channel: 'MODERN',
+    accent: '#c99738',
+    base: [6.0, 5.8, 6.2, 6.8, 6.0, 4.5]
+  },
+  {
+    keys: ['mesa', 'rectifier', 'peavey', '6505', '5150', 'evh', 'dark'],
+    cls: 'amp-dark',
+    brand: 'HIGH-GAIN STACK',
+    sub: 'Tight Modern Metal & Drop Tuning',
+    channel: 'LEAD HIGH GAIN',
+    accent: '#f43f5e',
+    base: [8.8, 5.5, 6.8, 7.5, 7.2, 1.5]
+  },
+  {
+    keys: ['boss', 'katana'],
+    cls: 'amp-katana',
+    brand: 'BOSS KATANA',
+    sub: '50 / 100 MkII — Tone Studio Dial-In',
+    channel: 'LEAD',
+    accent: '#22d3ee',
+    base: [7.0, 6.0, 5.5, 7.0, 6.0, 3.5]
+  }
+];
 
-    @keyframes ledGlow {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.72; }
-    }
-    .led-on {
-      animation: ledGlow 2.4s ease-in-out infinite;
-    }
+const KNOB_LABELS = [
+  'Gain',
+  'Bass',
+  'Mid',
+  'Treble',
+  'Presence',
+  'Reverb'
+];
 
-    .knob-card:hover .knob-tooltip,
-    .knob-card:focus-within .knob-tooltip {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
+// Safely retrieve HTML elements
+function getElement(id) {
+  return document.getElementById(id);
+}
 
-    input[type="range"].knob-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      border-radius: 9999px;
-      background: rgba(128,128,128,0.35);
-      outline: none;
-    }
-    input[type="range"].knob-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #00f5d4;
-      border: 1.5px solid #000;
-      box-shadow: 0 0 8px rgba(0, 245, 212, 0.8);
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-cyan-400/30 selection:text-cyan-200">
+// Resolve amplifier profile
+function resolveAmp(rawName) {
+  const name = String(rawName || '').trim();
+  const query = name.toLowerCase();
 
-  <!-- Toast Notification Container -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-studio-card border border-studio-border text-gray-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
-      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-      <span id="toastMsg">Notification</span>
-    </div>
-  </div>
-
-  <!-- Auth Gate Overlay (Email -> Verification Code -> Password) -->
-  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0c0d10]/95 backdrop-blur-md">
-    <div class="w-full max-w-md bg-studio-panel border border-studio-border rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
-      <div class="flex items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-pink-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/30">
-            <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"></circle>
-              <line x1="12" y1="12" x2="16" y2="7"></line>
-              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-xl font-extrabold text-white tracking-tight">Ton<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-fuchsia-400">iq</span></h2>
-            <p id="authProviderLabel" class="text-xs text-gray-400">Ready for sign-in</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mode Switch -->
-      <div class="grid grid-cols-2 gap-1 bg-studio-card p-1 rounded-xl border border-studio-border mb-5">
-        <button id="authTabSignup" type="button" class="py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black transition">Sign Up</button>
-        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">Log In</button>
-      </div>
-
-      <!-- Step 1: Email -->
-      <div id="authStepEmail" class="space-y-4">
-        <div>
-          <label for="authEmail" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Email Address</label>
-          <input id="authEmail" type="email" placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-studio-card border border-studio-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition" />
-        </div>
-        <button id="sendCodeBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-black font-bold text-sm shadow-lg shadow-fuchsia-500/25 transition">
-          Send Verification Code
-        </button>
-        <button id="demoEnterBtn" type="button" class="w-full py-2 rounded-xl bg-studio-card hover:bg-gray-800 border border-studio-border text-xs font-semibold text-gray-300 transition">
-          Skip &amp; Use Demo Mode
-        </button>
-      </div>
-
-      <!-- Step 2: Verification Code -->
-      <div id="authStepCode" class="hidden space-y-4">
-        <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200 flex items-center justify-between gap-2">
-          <span>Code sent to <strong id="authEmailPreview" class="text-white"></strong></span>
-          <button id="changeEmailBtn" type="button" class="underline text-cyan-300 hover:text-white shrink-0">Change</button>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="authCode" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Verification Code</label>
-            <span id="demoCodeHint" class="text-[11px] font-mono text-fuchsia-300"></span>
-          </div>
-          <input id="authCode" type="text" inputmode="numeric" maxlength="8" placeholder="123456" class="w-full px-4 py-2.5 rounded-xl bg-studio-card border border-studio-border text-center text-lg font-mono tracking-[0.35em] text-white placeholder-gray-600 focus:outline-none focus:border-fuchsia-400 transition" />
-        </div>
-        <div class="flex gap-2">
-          <button id="resendCodeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-studio-card hover:bg-gray-800 border border-studio-border text-xs font-semibold text-gray-300 transition">Resend</button>
-          <button id="verifyCodeBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black font-bold text-sm transition">Verify Code</button>
-        </div>
-      </div>
-
-      <!-- Step 3: Password & Enter App -->
-      <div id="authStepPassword" class="hidden space-y-4">
-        <div class="p-3 rounded-xl bg-lime-500/10 border border-lime-500/30 text-xs text-lime-300">
-          Email verified! Set your password to enter <strong class="text-white">Toniq</strong>.
-        </div>
-        <div>
-          <label for="authPassword" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Password</label>
-          <input id="authPassword" type="password" placeholder="At least 6 characters" class="w-full px-4 py-2.5 rounded-xl bg-studio-card border border-studio-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition" />
-        </div>
-        <button id="completeAuthBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-black font-bold text-sm shadow-lg shadow-fuchsia-500/25 transition">
-          Enter Toniq
-        </button>
-      </div>
-
-      <p id="authError" class="hidden mt-3 text-xs text-rose-400 font-medium"></p>
-    </div>
-  </div>
-
-  <!-- Top Navigation Header -->
-  <header class="border-b border-studio-border bg-studio-panel/80 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-pink-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/30">
-          <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <line x1="12" y1="12" x2="16" y2="7"></line>
-            <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">Ton<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-fuchsia-400">iq</span></h1>
-          <p class="text-[11px] text-gray-400 font-mono tracking-wide uppercase mt-0.5">Tone • Tuner • Tabs</p>
-        </div>
-      </div>
-
-      <nav class="hidden sm:flex items-center gap-1 bg-studio-card p-1 rounded-xl border border-studio-border">
-        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black shadow-[0_0_12px_rgba(0,245,212,0.4)]" data-tab="tone">Tone Finder</button>
-        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-tab="tuner">Tuner</button>
-        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-tab="tabs">Tabs &amp; Chords</button>
-      </nav>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="themeToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-gray-800 border border-studio-border text-xs font-semibold text-gray-200 transition" title="Toggle Dark / Light Mode">Light Mode</button>
-        <span id="userBadge" class="hidden md:inline-block text-xs font-mono text-cyan-300 bg-studio-card border border-studio-border px-2.5 py-1 rounded-lg"></span>
-        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-gray-800 border border-studio-border text-xs font-medium text-gray-300 transition">Log Out</button>
-        <button id="openFavsBtn" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-gray-800 border border-studio-border text-xs sm:text-sm font-medium text-gray-200 flex items-center gap-2 transition">
-          <svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-          <span class="hidden sm:inline">Favorites</span>
-          <span id="favCount" class="px-1.5 py-0.5 text-[10px] rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-mono">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Mobile Mode Switcher -->
-  <div class="sm:hidden border-b border-studio-border bg-studio-panel px-4 py-2 flex items-center gap-1.5">
-    <button class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-semibold transition bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black" data-tab="tone">Tone</button>
-    <button class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-tab="tuner">Tuner</button>
-    <button class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white" data-tab="tabs">Tabs</button>
-  </div>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-
-    <!-- ==================== TAB 1: TONE FINDER ==================== -->
-    <div id="view-tone" class="space-y-6">
-      <section class="bg-studio-panel border border-studio-border rounded-2xl p-5 sm:p-6 shadow-2xl">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Dial in the exact song tone on <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-400">your amp</span>.</h2>
-            <p class="text-sm text-gray-400 mt-1">Search an iconic track, pick your amplifier, and press <kbd class="px-1.5 py-0.5 text-xs bg-studio-card border border-studio-border rounded font-mono text-gray-300">Enter</kbd> to get exact knob positions.</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs text-gray-400 font-mono">
-            <span class="w-2 h-2 rounded-full bg-lime-400 led-on shadow-[0_0_8px_rgba(163,230,53,0.9)]"></span>
-            <span>AI Live Tone Engine • Any Song &amp; Amp</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-          <div class="md:col-span-4 relative">
-            <label for="songInput" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Any Song &amp; Artist</label>
-            <div class="relative">
-              <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
-              </svg>
-              <input id="songInput" type="text" autocomplete="off" placeholder="e.g. Master of Puppets, Any song..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-studio-card border border-studio-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition" />
-            </div>
-          </div>
-
-          <div class="md:col-span-3 relative">
-            <label for="ampInput" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Amplifier (Type Any)</label>
-            <input id="ampInput" type="text" list="ampSuggestions" autocomplete="off" placeholder="e.g. Boss Katana, Fender Twin..." class="w-full px-3 py-2.5 rounded-xl bg-studio-card border border-studio-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-400/20 transition" />
-            <datalist id="ampSuggestions">
-              <option value="Boss Katana 50 MkII">
-              <option value="Marshall MG15">
-              <option value="Marshall JCM800">
-              <option value="Fender Mustang LT25">
-              <option value="Fender Twin Reverb">
-              <option value="Orange Crush 20RT">
-              <option value="Vox AC30">
-              <option value="Yamaha THR10II">
-            </datalist>
-          </div>
-
-          <div class="md:col-span-3 relative">
-            <label for="guitarInput" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Guitar</label>
-            <input id="guitarInput" type="text" list="guitarSuggestions" autocomplete="off" placeholder="e.g. Stratocaster, Les Paul..." class="w-full px-3 py-2.5 rounded-xl bg-studio-card border border-studio-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition" />
-            <datalist id="guitarSuggestions">
-              <option value="Fender Stratocaster (SSS)">
-              <option value="Fender Telecaster">
-              <option value="Gibson Les Paul (Humbuckers)">
-              <option value="Ibanez / Metal Humbuckers">
-            </datalist>
-          </div>
-
-          <div class="md:col-span-2 flex items-end">
-            <button id="findToneBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-pink-500 text-black font-bold text-sm shadow-lg transition">
-              Find Tone
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section id="ampFaceplateWrapper" class="rounded-3xl p-5 sm:p-7 amp-katana transition-all duration-500">
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-current/15">
-          <div class="flex items-center gap-3">
-            <div class="w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)] led-on"></div>
-            <div>
-              <div id="ampBrandTitle" class="text-xl sm:text-2xl font-black tracking-widest uppercase leading-none">BOSS KATANA</div>
-              <div id="ampModelSub" class="text-[11px] font-mono opacity-75 mt-1">50 / 100 MkII — Tone Studio Dial-In</div>
-            </div>
-          </div>
-          <span id="ampModeBadge" class="px-3 py-1 rounded-lg bg-black/25 border border-current/20 text-xs font-mono font-bold uppercase">Channel: LEAD</span>
-        </div>
-        <div id="knobsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-x-4 gap-y-7 items-start justify-items-center py-2"></div>
-      </section>
-    </div>
-
-    <!-- ==================== TAB 2: BUILT-IN TUNER ==================== -->
-    <div id="view-tuner" class="hidden space-y-6">
-      <section class="bg-studio-panel border border-studio-border rounded-2xl p-6 sm:p-8 shadow-2xl text-center max-w-2xl mx-auto">
-        <h2 class="text-xl font-bold text-white mb-2">Chromatic Guitar Tuner</h2>
-        <div id="tunerNote" class="text-6xl font-black font-mono text-cyan-300">--</div>
-        <div id="tunerFreq" class="text-sm font-mono text-gray-400 mt-1 mb-6">0.0 Hz</div>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="E2" data-freq="82.41">E2</button>
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="A2" data-freq="110.00">A2</button>
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="D3" data-freq="146.83">D3</button>
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="G3" data-freq="196.00">G3</button>
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="B3" data-freq="246.94">B3</button>
-          <button type="button" class="ref-string py-2.5 rounded-xl bg-studio-card border border-studio-border text-xs font-mono font-bold text-cyan-300" data-note="E4" data-freq="329.63">E4</button>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== TAB 3: TABS & CHORDS SHEET ==================== -->
-    <div id="view-tabs" class="hidden space-y-6">
-      <section class="bg-studio-panel border border-studio-border rounded-2xl p-5 sm:p-6 shadow-2xl">
-        <h2 class="text-xl font-bold text-white mb-2">Guitar Tabs &amp; Chords Sheet</h2>
-        <pre id="tabsContent" class="p-4 rounded-xl bg-black/60 border border-studio-border text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto">e|---------------------------------|
-B|---------------------------------|
-G|---------------------------------|
-D|---------2-----------------------|
-A|---------2-----------------------|
-E|---0-0-0-0---0-0-3-0-2-0-1-0-----|</pre>
-      </section>
-    </div>
-  </main>
-
-  <!-- Favorites Modal -->
-  <div id="favModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="bg-studio-panel border border-studio-border rounded-2xl w-full max-w-lg p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-white">Saved Tone Presets</h3>
-        <button id="closeFavsBtn" type="button" class="text-gray-400 hover:text-white text-sm">Close</button>
-      </div>
-      <div id="favsList" class="space-y-2 text-sm text-gray-300">No saved presets yet.</div>
-    </div>
-  </div>
-
-  <script>
-    const $ = (id) => document.getElementById(id);
-
-    const SUPABASE_CONFIG = {
-      url: 'https://mmjcelbzuziuoxfvpbgq.supabase.co',
-      anonKey: 'sb_publishable_hoF0_O7NVY_2n6GOIJUosg_jBMPl5m1',
-      redirectTo: 'https://arjunkrishnatre.github.io/toniq/'
+  if (!query) {
+    return {
+      cls: 'amp-modern',
+      brand: 'SELECT YOUR AMP',
+      sub: 'Enter an amplifier model to begin',
+      channel: 'READY',
+      accent: '#22d3ee',
+      base: [6, 6, 6, 6, 6, 3]
     };
+  }
 
-    let supabaseClient = null;
-    let hasSupabase = false;
-    try {
-      if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && window.supabase?.createClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
-        hasSupabase = true;
-      }
-    } catch (err) {
-      hasSupabase = false;
-    }
+  const matched = AMP_PROFILES.find(profile =>
+    profile.keys.some(key => query.includes(key))
+  );
 
-    let themeMode = localStorage.getItem('toniq_theme') || 'dark';
-    function applyTheme() {
-      const isLight = themeMode === 'light';
-      document.documentElement.classList.toggle('dark', !isLight);
-      document.body.style.backgroundColor = isLight ? '#f4f6fb' : '#0c0d10';
-      document.body.style.color = isLight ? '#111827' : '#f3f4f6';
-      $('themeToggleBtn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
-    }
-    $('themeToggleBtn').addEventListener('click', () => {
-      themeMode = themeMode === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('toniq_theme', themeMode);
-      applyTheme();
-    });
-    applyTheme();
+  if (matched) {
+    return {
+      ...matched,
+      brand: name.toUpperCase()
+    };
+  }
 
-    let authMode = 'signup';
-    let pendingEmail = '';
-    let generatedCode = '';
-    let currentUser = null;
-    try {
-      currentUser = JSON.parse(localStorage.getItem('toniq_session') || 'null');
-    } catch {
-      currentUser = null;
-    }
+  return {
+    cls: 'amp-modern',
+    brand: name.toUpperCase(),
+    sub: 'Custom Amplifier Voicing',
+    channel: 'CUSTOM',
+    accent: '#a855f7',
+    base: [6, 6, 6, 6.5, 5.5, 3.5]
+  };
+}
 
-    function setAuthError(msg) {
-      const el = $('authError');
-      if (!msg) {
-        el.classList.add('hidden');
-        el.textContent = '';
-      } else {
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
-    }
+// Keep knob values between 0 and 10
+function clamp10(value) {
+  const number = Number(value);
 
-    function showAuthStep(step) {
-      $('authStepEmail').classList.toggle('hidden', step !== 'email');
-      $('authStepCode').classList.toggle('hidden', step !== 'code');
-      $('authStepPassword').classList.toggle('hidden', step !== 'password');
-      setAuthError('');
-    }
+  if (!Number.isFinite(number)) return 0;
 
-    function applyAuthGate() {
-      const gate = $('authGate');
-      $('authProviderLabel').textContent = hasSupabase
-        ? 'Supabase Auth ready (OTP or Demo)'
-        : 'Demo Auth ready';
+  return Math.max(
+    0,
+    Math.min(10, Math.round(number * 2) / 2)
+  );
+}
 
-      if (currentUser && currentUser.email) {
-        gate.classList.add('hidden');
-        $('userBadge').textContent = currentUser.email;
-        $('userBadge').classList.remove('hidden');
-        $('logoutBtn').classList.remove('hidden');
-      } else {
-        gate.classList.remove('hidden');
-        $('userBadge').classList.add('hidden');
-        $('logoutBtn').classList.add('hidden');
-        showAuthStep('email');
-      }
-    }
+// Render amplifier knobs
+function renderKnobs(knobs, accentColor = '#22d3ee') {
+  const container = getElement('knobsContainer');
 
-    function enterDemoMode() {
-      currentUser = { email: 'demo@toniq.app' };
-      localStorage.setItem('toniq_session', JSON.stringify(currentUser));
-      applyAuthGate();
-    }
-    $('demoEnterBtn').addEventListener('click', enterDemoMode);
+  if (!container) {
+    console.error('Toniq: knobsContainer was not found.');
+    return;
+  }
 
-    $('authTabSignup').addEventListener('click', () => {
-      authMode = 'signup';
-      $('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black transition';
-      $('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
-      showAuthStep('email');
-    });
+  container.replaceChildren();
 
-    $('authTabLogin').addEventListener('click', () => {
-      authMode = 'login';
-      $('authTabLogin').className = 'py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-black transition';
-      $('authTabSignup').className = 'py-2 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
-      showAuthStep('email');
-    });
+  knobs.forEach(knob => {
+    const angle = -135 + (knob.value / 10) * 270;
 
-    async function sendVerificationCode() {
-      const email = $('authEmail').value.trim().toLowerCase();
-      if (!email || !email.includes('@')) {
-        setAuthError('Please enter a valid email address.');
-        return;
-      }
-      pendingEmail = email;
-      $('authEmailPreview').textContent = email;
-      $('authCode').value = '';
+    const card = document.createElement('div');
+    card.className =
+      'knob-card flex flex-col items-center gap-2';
 
-      if (hasSupabase && supabaseClient) {
-        try {
-          const { error } = await supabaseClient.auth.signInWithOtp({
-            email,
-            options: {
-              shouldCreateUser: authMode === 'signup',
-              emailRedirectTo: SUPABASE_CONFIG.redirectTo
-            }
-          });
-          if (error) {
-            generatedCode = String(Math.floor(100000 + Math.random() * 900000));
-            $('demoCodeHint').textContent = `Fallback Code: ${generatedCode}`;
-            showAuthStep('code');
-            return;
-          }
-          $('demoCodeHint').textContent = 'Check your email inbox/spam';
-          showAuthStep('code');
-          return;
-        } catch {
-          // fallback below
-        }
-      }
+    card.innerHTML = `
+      <div class="w-16 h-16 rounded-full bg-black/60 border-2 border-white/20 flex items-center justify-center relative shadow-inner">
+        <div
+          class="knob-dial w-full h-full flex items-start justify-center pt-1.5"
+          style="transform: rotate(${angle}deg)"
+        >
+          <div
+            class="w-1 h-4 rounded-full"
+            style="background:${accentColor}"
+          ></div>
+        </div>
+      </div>
+    `;
 
-      generatedCode = String(Math.floor(100000 + Math.random() * 900000));
-      $('demoCodeHint').textContent = `Code: ${generatedCode}`;
-      showAuthStep('code');
-    }
+    const label = document.createElement('div');
+    label.className = 'text-xs font-mono font-bold';
+    label.textContent =
+      `${knob.label}: ${knob.value.toFixed(1)}`;
 
-    $('sendCodeBtn').addEventListener('click', sendVerificationCode);
-    $('resendCodeBtn').addEventListener('click', sendVerificationCode);
-    $('changeEmailBtn').addEventListener('click', () => showAuthStep('email'));
+    card.appendChild(label);
+    container.appendChild(card);
+  });
+}
 
-    $('verifyCodeBtn').addEventListener('click', async () => {
-      const entered = $('authCode').value.trim();
-      if (hasSupabase && supabaseClient && !generatedCode) {
-        try {
-          const { data, error } = await supabaseClient.auth.verifyOtp({
-            email: pendingEmail,
-            token: entered,
-            type: 'email'
-          });
-          if (error) {
-            setAuthError(error.message);
-            return;
-          }
-          currentUser = { email: data.user?.email || pendingEmail };
-          localStorage.setItem('toniq_session', JSON.stringify(currentUser));
-          showAuthStep('password');
-          return;
-        } catch (err) {
-          setAuthError(err.message || 'Verification failed.');
-          return;
-        }
-      }
-      if (entered !== generatedCode) {
-        setAuthError('Code does not match. Try again.');
-        return;
-      }
-      showAuthStep('password');
-    });
+// Calculate tone based on amplifier and song
+function updateToneStudio() {
+  const ampInput = getElement('ampInput');
+  const songInput = getElement('songInput');
 
-    $('completeAuthBtn').addEventListener('click', () => {
-      const password = $('authPassword').value;
-      if (!password || password.length < 6) {
-        setAuthError('Password must be at least 6 characters.');
-        return;
-      }
-      currentUser = { email: pendingEmail || 'guitarist@toniq.app' };
-      localStorage.setItem('toniq_session', JSON.stringify(currentUser));
-      applyAuthGate();
-    });
+  if (!ampInput || !songInput) {
+    console.error('Toniq: Amp or song input is missing.');
+    return;
+  }
 
-    $('logoutBtn').addEventListener('click', async () => {
-      if (hasSupabase && supabaseClient) {
-        try { await supabaseClient.auth.signOut(); } catch {}
-      }
-      currentUser = null;
-      generatedCode = '';
-      localStorage.removeItem('toniq_session');
-      applyAuthGate();
-    });
+  const ampRaw = ampInput.value;
+  const songRaw = songInput.value.trim().toLowerCase();
 
-    applyAuthGate();
+  const amp = resolveAmp(ampRaw);
 
-    // Knobs render
-    const defaultKnobs = [
-      { label: 'Gain', value: 7.5 },
-      { label: 'Bass', value: 6.5 },
-      { label: 'Mid', value: 5.0 },
-      { label: 'Treble', value: 7.0 },
-      { label: 'Presence', value: 6.0 },
-      { label: 'Reverb', value: 3.0 }
+  // Update amplifier faceplate
+  const wrapper = getElement('ampFaceplateWrapper');
+  const brandTitle = getElement('ampBrandTitle');
+  const modelSub = getElement('ampModelSub');
+  const modeBadge = getElement('ampModeBadge');
+
+  if (wrapper) {
+    wrapper.className =
+      `rounded-3xl p-5 sm:p-7 ${amp.cls} transition-all duration-500`;
+  }
+
+  if (brandTitle) brandTitle.textContent = amp.brand;
+  if (modelSub) modelSub.textContent = amp.sub;
+
+  if (modeBadge) {
+    modeBadge.textContent = `Channel: ${amp.channel}`;
+  }
+
+  // Start with amplifier base settings
+  let values = [...amp.base];
+
+  // Clean / Jazz / Soul
+  if (
+    songRaw.includes('clean') ||
+    songRaw.includes('mayer') ||
+    songRaw.includes('soul') ||
+    songRaw.includes('jazz')
+  ) {
+    values = [
+      values[0] * 0.4,
+      values[1] + 0.5,
+      values[2] + 0.5,
+      values[3] + 0.5,
+      values[4] - 0.5,
+      values[5] + 2
     ];
-    function renderKnobs(knobs = defaultKnobs) {
-      $('knobsContainer').innerHTML = knobs.map(k => {
-        const angle = -135 + (k.value / 10) * 270;
-        return `
-          <div class="knob-card flex flex-col items-center gap-2">
-            <div class="w-16 h-16 rounded-full bg-black/60 border-2 border-white/20 flex items-center justify-center relative shadow-inner">
-              <div class="knob-dial w-full h-full flex items-start justify-center pt-1.5" style="transform: rotate(${angle}deg)">
-                <div class="w-1 h-4 rounded-full bg-cyan-400"></div>
-              </div>
-            </div>
-            <div class="text-xs font-mono font-bold">${k.label}: ${k.value.toFixed(1)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-    renderKnobs();
+  }
 
-    $('findToneBtn').addEventListener('click', () => {
-      const song = $('songInput').value.trim().toLowerCase();
-      const isClean = song.includes('clean') || song.includes('numb') || song.includes('mayer');
-      renderKnobs(isClean
-        ? [
-            { label: 'Gain', value: 2.5 },
-            { label: 'Bass', value: 6.0 },
-            { label: 'Mid', value: 6.5 },
-            { label: 'Treble', value: 7.5 },
-            { label: 'Presence', value: 5.5 },
-            { label: 'Reverb', value: 5.0 }
-          ]
-        : [
-            { label: 'Gain', value: 8.5 },
-            { label: 'Bass', value: 7.0 },
-            { label: 'Mid', value: 4.5 },
-            { label: 'Treble', value: 7.5 },
-            { label: 'Presence', value: 6.5 },
-            { label: 'Reverb', value: 2.0 }
-          ]
-      );
+  // Metal / Heavy music
+  else if (
+    songRaw.includes('metal') ||
+    songRaw.includes('puppet') ||
+    songRaw.includes('metallica') ||
+    songRaw.includes('djent')
+  ) {
+    values = [
+      values[0] + 2,
+      values[1] + 0.5,
+      values[2] - 1.5,
+      values[3] + 1,
+      values[4] + 1,
+      values[5] - 1.5
+    ];
+  }
+
+  // Blues
+  else if (
+    songRaw.includes('blues') ||
+    songRaw.includes('hendrix') ||
+    songRaw.includes('srv')
+  ) {
+    values = [
+      values[0] - 0.5,
+      values[1] + 0.5,
+      values[2] + 1,
+      values[3] - 0.5,
+      values[4],
+      values[5] + 1
+    ];
+  }
+
+  // Ambient / Shoegaze
+  else if (
+    songRaw.includes('shoegaze') ||
+    songRaw.includes('reverb') ||
+    songRaw.includes('ambient')
+  ) {
+    values = [
+      values[0] + 0.5,
+      values[1],
+      values[2] - 0.5,
+      values[3] + 0.5,
+      values[4],
+      values[5] + 4
+    ];
+  }
+
+  // Generate final knob settings
+  const knobs = KNOB_LABELS.map((label, index) => ({
+    label,
+    value: clamp10(values[index])
+  }));
+
+  renderKnobs(knobs, amp.accent);
+}
+
+// Initialise Toniq Tone Studio
+function initialiseToneStudio() {
+  const findButton = getElement('findToneBtn');
+  const ampInput = getElement('ampInput');
+  const songInput = getElement('songInput');
+
+  updateToneStudio();
+
+  if (findButton) {
+    findButton.addEventListener('click', updateToneStudio);
+  }
+
+  if (ampInput) {
+    ampInput.addEventListener('input', updateToneStudio);
+
+    ampInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        updateToneStudio();
+      }
     });
+  }
 
-    // Tabs
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        $('view-tone').classList.toggle('hidden', tab !== 'tone');
-        $('view-tuner').classList.toggle('hidden', tab !== 'tuner');
-        $('view-tabs').classList.toggle('hidden', tab !== 'tabs');
-      });
+  if (songInput) {
+    songInput.addEventListener('input', updateToneStudio);
+
+    songInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        updateToneStudio();
+      }
     });
+  }
+}
 
-    // Tuner reference tones
-    document.querySelectorAll('.ref-string').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const freq = Number(btn.dataset.freq);
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 1.5);
-        $('tunerNote').textContent = btn.dataset.note;
-        $('tunerFreq').textContent = `${freq.toFixed(2)} Hz`;
-      });
-    });
+// Run after the HTML is ready
+if (document.readyState === 'loading') {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initialiseToneStudio,
+    { once: true }
+  );
+} else {
+  initialiseToneStudio();
+}
 
-    $('openFavsBtn').addEventListener('click', () => $('favModal').classList.remove('hidden'));
-    $('closeFavsBtn').addEventListener('click', () => $('favModal').classList.add('hidden'));
-  </script>
-</body>
-</html>
+// ==================== END DYNAMIC AMP PROFILES ====================
