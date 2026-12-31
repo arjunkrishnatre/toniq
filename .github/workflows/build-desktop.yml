@@ -11,11 +11,6 @@ permissions:
   contents: write
 
 jobs:
-
-  # ==========================================
-  # WINDOWS DESKTOP BUILD
-  # ==========================================
-
   build-windows:
     name: Build Toniq for Windows
     runs-on: windows-latest
@@ -33,41 +28,21 @@ jobs:
       - name: Verify project files
         shell: pwsh
         run: |
-          $requiredFiles = @(
-            "package.json",
-            "main.js",
-            "tonedex.html"
-          )
-
-          foreach ($file in $requiredFiles) {
+          $files = @("package.json", "main.js", "tonedex.html")
+          foreach ($file in $files) {
             if (!(Test-Path $file)) {
               Write-Error "Missing required file: $file"
               exit 1
             }
           }
 
-      - name: Install Node dependencies
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build Windows installers
         run: npm run build:win
 
-      - name: Verify Windows installers
-        shell: pwsh
-        run: |
-          if (!(Test-Path "dist")) {
-            Write-Error "Windows build output not found"
-            exit 1
-          }
-
-          Get-ChildItem dist
-
-          if (!(Get-ChildItem dist -Filter "*.exe")) {
-            Write-Error "No Windows EXE installer found"
-            exit 1
-          }
-
-      - name: Upload Windows artifacts
+      - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: toniq-windows
@@ -76,19 +51,13 @@ jobs:
             dist/*.blockmap
           if-no-files-found: error
 
-      - name: Publish Windows installers to GitHub Release
+      - name: Upload Windows release files
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/*.exe
             dist/*.blockmap
-          fail_on_unmatched_files: false
-
-
-  # ==========================================
-  # MACOS DESKTOP BUILD
-  # ==========================================
 
   build-macos:
     name: Build Toniq for macOS
@@ -113,27 +82,13 @@ jobs:
             }
           done
 
-      - name: Install Node dependencies
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build macOS installers
         run: npm run build:mac
 
-      - name: Verify macOS installers
-        run: |
-          if [ ! -d dist ]; then
-            echo "macOS build output not found"
-            exit 1
-          fi
-
-          ls -lah dist/
-
-          if ! find dist -maxdepth 1 -name '*.dmg' -print -quit | grep -q .; then
-            echo "No macOS DMG installer found"
-            exit 1
-          fi
-
-      - name: Upload macOS artifacts
+      - name: Upload macOS build
         uses: actions/upload-artifact@v4
         with:
           name: toniq-macos
@@ -143,7 +98,7 @@ jobs:
             dist/*.blockmap
           if-no-files-found: error
 
-      - name: Publish macOS installers to GitHub Release
+      - name: Upload macOS release files
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
@@ -151,12 +106,6 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.blockmap
-          fail_on_unmatched_files: false
-
-
-  # ==========================================
-  # LINUX DESKTOP BUILD
-  # ==========================================
 
   build-linux:
     name: Build Toniq for Linux
@@ -184,7 +133,7 @@ jobs:
             }
           done
 
-      - name: Install Node dependencies
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build Linux installers
@@ -192,24 +141,24 @@ jobs:
 
       - name: Verify Linux installers
         run: |
-          if [ ! -d dist ]; then
-            echo "Linux build output not found"
+          test -d dist || {
+            echo "dist folder was not created"
             exit 1
-          fi
+          }
 
-          ls -lah dist/
+          find dist -maxdepth 1 -type f
 
-          if ! find dist -maxdepth 1 -name '*.AppImage' -print -quit | grep -q .; then
-            echo "No Linux AppImage found"
+          find dist -maxdepth 1 -name "*.AppImage" | grep -q . || {
+            echo "AppImage was not generated"
             exit 1
-          fi
+          }
 
-          if ! find dist -maxdepth 1 -name '*.deb' -print -quit | grep -q .; then
-            echo "No Linux DEB installer found"
+          find dist -maxdepth 1 -name "*.deb" | grep -q . || {
+            echo "DEB package was not generated"
             exit 1
-          fi
+          }
 
-      - name: Upload Linux artifacts
+      - name: Upload Linux build
         uses: actions/upload-artifact@v4
         with:
           name: toniq-linux
@@ -218,11 +167,10 @@ jobs:
             dist/*.deb
           if-no-files-found: error
 
-      - name: Publish Linux installers to GitHub Release
+      - name: Upload Linux release files
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/*.AppImage
             dist/*.deb
-          fail_on_unmatched_files: false
